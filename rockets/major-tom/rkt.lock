@@ -1,0 +1,22 @@
+schema_version = 1
+checksum = "sha256:036e954941cdeeced1a44d4bcb016e2e5fc790a6b95152a542692c7f987082bf"
+
+[[input]]
+path = "data/cd_power_off.csv"
+sha256 = "2400979da1959ffe2b78e83618f5b93d413330030646c8020fa014974a5d9d1d"
+accepted_at = "2026-12-06T08:10:02Z"
+derived_from = "aero_geometry"
+derived_from_sha256 = "ff686a92d03608ffeca880dd1a98a38f704ab6377c1e67d598f5927be0ea2353"
+produced_by = "OpenRocket 26.11.beta.01 export (provisional)"
+reference_area_m2 = 0.017045639596839825
+reference_length_m = 0.14732
+
+[[input]]
+path = "motors/Masiosare12.eng"
+sha256 = "dd84f74965b78c6f89a97a0b2060fc8d05afa33f6136ce136df3f5689e3ac737"
+accepted_at = "2026-12-06T02:00:22Z"
+
+[[input]]
+path = "motors/Masiosare12.ric"
+sha256 = "d8ed6cb400df90fdc6f5f18d21dd738213a4010427a880cda0119e22c1d6c6b0"
+accepted_at = "2026-12-06T02:00:22Z"

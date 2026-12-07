@@ -1,0 +1,16 @@
+# The Python environment of the team repository (SPEC §3.0, §13.3): one pinned RocketPy for every
+# rocket. `rkt sim` and CI run the generated scripts with `uv run --locked`, so a change here needs
+# `uv lock` and the template's `{# rocketpy: x.y.z #}` tag updated to the same version (T004).
+[project]
+name = "team-sims"
+version = "0.0.0"
+description = "Pinned environment for the RocketPy simulations of this team repository"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # Latest stable release on PyPI when M1 started (SPEC §16.2 Q7).
+    "rocketpy==1.14.0",
+]
+
+[tool.uv]
+# Nothing in this folder is a Python package: only the environment is managed.
+package = false

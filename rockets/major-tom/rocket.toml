@@ -1,0 +1,260 @@
+schema_version = 4
+default_flight = "pachuca"
+
+# Borrador generado a partir de "Major tom.ork" (OpenRocket 26.11.beta.01), 2026-12-05.
+# Las masas con source = "estimate" salen de la geometría y densidades del .ork;
+# cámbialas a "measured" (con measured_on) cuando se pesen.
+# TODO = dato que falta o que hay que confirmar.
+
+[rocket]
+name = "Major tom"
+drag_curve = "data/cd_power_off.csv"   # TODO: curva de Ansys (con área de referencia, A002)
+
+[nose]
+shape = "haack"
+shape_parameter = 0.0                  # von Kármán (OpenRocket: haack, shapeparameter = 0)
+length_m = 0.30
+# hombro: 25.4 mm de largo; no entra en la aerodinámica
+
+# ---------------- stack (de la nariz a la cola) ----------------
+# posiciones derivadas: avionics 0.300–0.655, recovery 0.655–1.150,
+# booster 1.150–1.7958, boattail 1.7958–1.8808 m. Diámetro de referencia 0.14732 m.
+
+[[stack]]
+id = "avionics"
+kind = "body"
+length_m = 0.355
+outer_radius_m = 0.07366
+
+[[stack]]
+id = "recovery"
+kind = "body"
+length_m = 0.495
+outer_radius_m = 0.07366
+
+[[stack]]
+id = "booster"
+kind = "body"
+length_m = 0.6458
+outer_radius_m = 0.07366
+
+[[stack]]
+id = "boattail"
+kind = "transition"
+shape = "haack"
+shape_parameter = 0.0                  # OpenRocket: haack recortada ("clipped")
+length_m = 0.085
+fore_radius_m = 0.07366
+aft_radius_m = 0.05715
+
+# ---------------- aletas ----------------
+
+[[fins]]
+id = "main"
+count = 4
+root_chord_m = 0.19
+tip_chord_m = 0.14
+span_m = 0.17
+sweep_m = 0.18
+thickness_m = 0.0035
+material = "carbon_fiber"
+on = "booster"
+leading_edge_aft_offset_m = 0.19       # borde de ataque de la raíz a 1.6058 m; borde de salida
+                                       # de la raíz en el final del booster. La punta termina en 1.9258 m,
+                                       # 4.5 cm detrás del boattail (por eso OpenRocket dice 193 cm).
+# OpenRocket: sección "airfoil", filetes de balsa de 10 mm, tab de 0.19 x 0.014 m
+
+# ---------------- rail buttons ----------------
+
+[[rail_button]]
+id = "upper"
+on = "recovery"
+fore_offset_m = 0.27                   # 0.925 m absoluto
+
+[[rail_button]]
+id = "lower"
+on = "booster"
+aft_offset_m = 0.0208                  # 1.775 m absoluto (separación 0.85 m)
+
+# ---------------- recuperación ----------------
+
+[recovery]
+mode = "tethered"                      # TODO: confirmar
+
+[[recovery_section]]
+id = "fwd"                             # TODO: ¿dónde separa el cohete? (asigna `section` a las masas)
+
+[[recovery_section]]
+id = "aft"
+
+[[parachutes]]
+id = "main"
+mass = "parachute"                     # el paracaídas es la masa `parachute`
+cd = 0.8
+cd_reference = "nominal"               # así lo modela OpenRocket; TODO: confirmar con el fabricante
+reference_diameter_m = 4.0
+nominal_diameter_m = 4.0
+trigger = { event = "apogee" }         # un solo paracaídas en apogeo (OpenRocket avisa: 56.5 m/s)
+
+# ---------------- masas (sin motor) ----------------
+# Suma: 15.86 kg (OpenRocket: 15.753 kg). CG: 0.882 m (regla de §4.2: masas con `component` en su punto medio).
+
+[[mass]]
+id = "nose_cone"
+mass_kg = 0.75
+component = "nose"
+source = "estimate"                    # override en el .ork; ¿es una masa pesada?
+
+[[mass]]
+id = "avionics_tube"
+mass_kg = 1.1281                       # fibra de vidrio 1850 kg/m3, pared 3.81 mm
+component = "avionics"
+source = "estimate"
+
+[[mass]]
+id = "avionics_coupler"
+mass_kg = 1.0
+on = "avionics"
+aft_offset_m = 0.0                     # sobresale 3 cm hacia el recovery
+length_m = 0.06
+source = "estimate"
+kind = "coupler"                         # .ork: Tube Coupler
+outer_radius_m = 0.07366
+
+[[mass]]
+id = "flight_computer"
+mass_kg = 0.70
+on = "avionics"
+fore_offset_m = 0.06
+length_m = 0.12
+source = "estimate"
+kind = "flight_computer"                  # .ork: masscomponenttype = flightcomputer
+
+[[mass]]
+id = "fc_bulkhead"
+mass_kg = 0.15
+on = "avionics"
+fore_offset_m = 0.1321
+source = "estimate"
+kind = "bulkhead"                          # .ork: Bulkhead, outerradius = auto (radio del tubo)
+
+[[mass]]
+id = "payload"
+mass_kg = 4.0
+on = "avionics"
+fore_offset_m = 0.25
+length_m = 0.20
+source = "estimate"
+kind = "payload"                           # .ork: masscomponenttype = payload
+
+[[mass]]
+id = "recovery_tube"
+mass_kg = 1.5135                       # fibra de carbono 1780 kg/m3, pared 3.81 mm
+component = "recovery"
+source = "estimate"
+
+[[mass]]
+id = "recovery_hardware"
+mass_kg = 0.50
+on = "recovery"
+fore_offset_m = 0.07
+length_m = 0.13
+source = "estimate"
+kind = "recovery_hardware"                # .ork: masscomponenttype = recoveryhardware
+
+[[mass]]
+id = "shock_cord"
+mass_kg = 0.0387                       # 4 m de Kevlar 1/8"
+on = "recovery"
+fore_offset_m = 0.1674
+source = "estimate"
+kind = "shock_cord"                         # .ork: Shock Cord
+
+[[mass]]
+id = "parachute"
+mass_kg = 1.217                        # tela 0.842 kg + líneas 0.375 kg (según OpenRocket)
+on = "recovery"
+fore_offset_m = 0.345
+length_m = 0.30
+source = "estimate"
+kind = "parachute"                          # .ork: Parachute
+
+[[mass]]
+id = "recovery_coupler"
+mass_kg = 1.0
+on = "recovery"
+aft_offset_m = 0.0
+length_m = 0.06
+source = "estimate"
+kind = "coupler"                         # .ork: Tube Coupler
+outer_radius_m = 0.07366
+
+[[mass]]
+id = "rail_buttons"
+mass_kg = 0.0336                       # 2 botones de acero
+on = "booster"
+fore_offset_m = 0.20                   # aprox.; masa despreciable
+source = "estimate"
+
+[[mass]]
+id = "booster_tube"
+mass_kg = 1.9746
+component = "booster"
+source = "estimate"
+
+[[mass]]
+id = "ring_1"
+mass_kg = 0.2768                       # aluminio, 20 mm
+on = "booster"
+fore_offset_m = 0.11
+source = "estimate"
+kind = "centering_ring"                   # .ork: Centering Ring, outerradius 0.07366, innerradius auto = tubo interior
+outer_radius_m = 0.07366
+inner_radius_m = 0.061595              # radio exterior del tubo interior del .ork
+
+[[mass]]
+id = "ring_2"
+mass_kg = 0.2768
+on = "booster"
+fore_offset_m = 0.36
+source = "estimate"
+kind = "centering_ring"                   # .ork: Centering Ring, outerradius 0.07366, innerradius auto = tubo interior
+outer_radius_m = 0.07366
+inner_radius_m = 0.061595              # radio exterior del tubo interior del .ork
+
+[[mass]]
+id = "ring_3"
+mass_kg = 0.2768
+on = "booster"
+fore_offset_m = 0.61
+source = "estimate"
+kind = "centering_ring"                   # .ork: Centering Ring, outerradius 0.07366, innerradius auto = tubo interior
+outer_radius_m = 0.07366
+inner_radius_m = 0.061595              # radio exterior del tubo interior del .ork
+
+[[mass]]
+id = "fins"
+mass_kg = 0.7708                       # 4 aletas + tabs + filetes
+on = "booster"
+aft_offset_m = 0.0283
+source = "estimate"
+
+[[mass]]
+id = "boattail_shell"
+mass_kg = 0.2534                       # aprox. como cono, carbono 4 mm
+component = "boattail"
+source = "estimate"
+
+# [[weighing]]                         # TODO: no hay pesada todavía (B003)
+
+# ---------------- materiales ----------------
+
+[materials.carbon_fiber]
+shear_modulus_pa = 4.14e9              # valor genérico de OpenRocket (igual que el de fibra de vidrio)
+density_kg_m3 = 1780
+source = "placeholder"                 # TODO: laminado real -> datasheet o prueba de cupón (F003)
+
+[materials.fiberglass]
+shear_modulus_pa = 4.14e9
+density_kg_m3 = 1850
+source = "placeholder"

@@ -1,0 +1,27 @@
+schema_version = 2
+
+# Borrador a partir de la simulación "pachuca" del .ork (que usaba otro motor).
+# Vuelo de prueba sin competencia: el sitio y el riel van completos en [launch].
+
+[launch]
+date = "2027-01-01"                    # TODO: fecha real
+elevation_m = 2300.0
+latitude_deg = 19.953463
+longitude_deg = -98.82883
+rail_length_m = 6.0
+aft_end_above_rail_bottom_m = 0.0      # TODO: confirmar
+inclination_deg = 80.0                 # OpenRocket: 10 grados desde la vertical
+heading_deg = 90.0
+temperature_c = 15.0                   # TODO: en OpenRocket es la "base temperature" (288.15 K);
+                                       # confirmar si es la temperatura en el sitio
+
+[motor]
+ric = "motors/Masiosare12.ric"
+eng = "motors/Masiosare12.eng"
+mount = "booster"
+mount_length_m = 0.65151               # inner tube de OpenRocket
+mount_inner_diameter_m = 0.12319       # bore de los anillos de centrado (= OD del inner tube); el .eng dice 127 mm -> M009
+nozzle_offset_m = -0.035               # la tobera queda 3.5 cm DENTRO del boattail (negativo)
+                                       # TODO spec: permitir valores negativos
+# dry_mass_kg: del .eng (6.612 kg)
+# dry_cg_from_nozzle_m: sin dato -> M007 (OpenRocket usa la mitad: 0.3495 m)

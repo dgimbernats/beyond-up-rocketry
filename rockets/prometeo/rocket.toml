@@ -1,0 +1,190 @@
+schema_version = 4
+default_flight = "lasc-2027-1km"
+
+# Borrador generado a partir de "P_R_O_M_E_T_E_O.ork" (OpenRocket 26.11.beta.01), 2026-12-05.
+# Masas con source = "estimate": salen del .ork (overrides o geometría y densidad). Si un valor
+# se pesó, cámbialo a "measured" con measured_on. TODO = dato que falta o hay que confirmar.
+
+[rocket]
+name = "Prometeo"                      # TODO: confirmar nombre (en el .ork dice "Rocket")
+drag_curve = "data/cd_power_off.csv"   # TODO: curva de arrastre
+
+[nose]
+shape = "ellipsoid"
+length_m = 0.27
+# acrílico, pared 4 mm; hombro de 60 mm
+
+# ---------------- stack ----------------
+# body: 0.27–1.47 m. Diámetro de referencia 0.1096 m.
+
+[[stack]]
+id = "body"
+kind = "body"
+length_m = 1.2
+outer_radius_m = 0.0548
+
+# ---------------- aletas ----------------
+
+[[fins]]
+id = "main"
+count = 4
+root_chord_m = 0.20
+tip_chord_m = 0.10
+span_m = 0.14
+sweep_m = 0.17
+thickness_m = 0.003
+material = "fiberglass"
+on = "body"
+leading_edge_aft_offset_m = 0.20       # borde de salida de la raíz en el final del cuerpo
+# OpenRocket: sección "rounded", sin filetes
+
+# ---------------- rail buttons ----------------
+# FIXTURE: posiciones inventadas para que el pipeline corra completo en las pruebas.
+# No son datos reales del cohete.
+[[rail_button]]
+id = "upper"
+on = "body"
+fore_offset_m = 0.40
+
+[[rail_button]]
+id = "lower"
+on = "body"
+aft_offset_m = 0.05
+
+# ---------------- recuperación ----------------
+# Un solo paracaídas en apogeo (permitido hasta 1500 m AGL en LASC, REC 8.1.2).
+
+[recovery]
+mode = "tethered"                      # TODO: confirmar
+
+[[recovery_section]]
+id = "fwd"                             # TODO: ¿dónde separa? (asigna `section` a las masas)
+
+[[recovery_section]]
+id = "aft"
+
+[[parachutes]]
+id = "main"
+mass = "parachute"                     # el paracaídas es la masa `parachute`
+cd = 0.8                               # OpenRocket "auto"; TODO: Cd del fabricante
+cd_reference = "nominal"
+reference_diameter_m = 1.5
+nominal_diameter_m = 1.5
+trigger = { event = "apogee" }
+
+# ---------------- masas (sin motor ni lastre) ----------------
+# Suma: 6.694 kg. CG: 0.736 m (regla de §4.2). El lastre de plastilina va en el archivo de vuelo.
+
+[[mass]]
+id = "nose_cone"
+mass_kg = 0.4391                       # acrílico 1190 kg/m3, calculado de la geometría
+component = "nose"
+source = "estimate"
+
+[[mass]]
+id = "body_tube"
+mass_kg = 2.543                        # override en el .ork
+component = "body"
+source = "estimate"
+
+[[mass]]
+id = "parachute"
+mass_kg = 0.40
+on = "body"
+fore_offset_m = 0.085
+length_m = 0.15
+source = "estimate"
+kind = "parachute"                          # .ork: Parachute
+
+[[mass]]
+id = "recovery_hardware"
+mass_kg = 0.55
+on = "body"
+fore_offset_m = 0.22
+length_m = 0.10
+source = "estimate"
+kind = "recovery_hardware"                # .ork: masscomponenttype = recoveryhardware
+
+[[mass]]
+id = "flight_computer"
+mass_kg = 0.40
+on = "body"
+fore_offset_m = 0.36
+length_m = 0.10
+source = "estimate"
+kind = "flight_computer"                  # .ork: masscomponenttype = flightcomputer
+
+[[mass]]
+id = "payload"
+mass_kg = 1.20
+on = "body"
+fore_offset_m = 0.525
+length_m = 0.15
+source = "estimate"
+
+[[mass]]
+id = "bulkhead_1"
+mass_kg = 0.287                        # aluminio, 15 mm
+on = "body"
+fore_offset_m = 0.2925
+source = "estimate"
+kind = "bulkhead"                          # .ork: Disco de enganche (bulkhead), outerradius = auto
+
+[[mass]]
+id = "bulkhead_2"
+mass_kg = 0.287
+on = "body"
+fore_offset_m = 0.4325
+source = "estimate"
+kind = "bulkhead"                          # .ork: Disco de enganche (bulkhead), outerradius = auto
+
+[[mass]]
+id = "bulkhead_3"
+mass_kg = 0.287
+on = "body"
+fore_offset_m = 0.6125
+source = "estimate"
+kind = "bulkhead"                          # .ork: Disco de enganche (bulkhead), outerradius = auto
+
+[[mass]]
+id = "ring_1"
+mass_kg = 0.0235                       # aluminio, 5 mm, bore 88.9 mm
+on = "body"
+aft_offset_m = 0.3505
+source = "estimate"
+kind = "centering_ring"                   # .ork: Anillo aletas, outerradius auto
+inner_radius_m = 0.04445               # innerradius del .ork
+
+[[mass]]
+id = "ring_2"
+mass_kg = 0.0235
+on = "body"
+aft_offset_m = 0.1925
+source = "estimate"
+kind = "centering_ring"                   # .ork: Anillo aletas, outerradius auto
+inner_radius_m = 0.04445               # innerradius del .ork
+
+[[mass]]
+id = "ring_3"
+mass_kg = 0.0235
+on = "body"
+aft_offset_m = 0.0075
+source = "estimate"
+kind = "centering_ring"                   # .ork: Anillo aletas, outerradius auto
+inner_radius_m = 0.04445               # innerradius del .ork
+
+[[mass]]
+id = "fins"
+mass_kg = 0.23                         # override en el .ork (4 aletas)
+on = "body"
+aft_offset_m = 0.0467
+source = "estimate"
+
+# [[weighing]]                         # TODO: no hay pesada todavía (B003)
+
+# ---------------- materiales ----------------
+
+[materials.fiberglass]
+shear_modulus_pa = 4.14e9              # valor genérico de OpenRocket
+density_kg_m3 = 1850
+source = "placeholder"                 # TODO: datasheet o prueba de cupón (F003)

@@ -1,0 +1,56 @@
+schema_version = 1
+
+# Latin American Space Challenge 2027. Reglas proporcionadas por el equipo (2026-12-05).
+# Valores contrastados el 2026-12-05 con el Rocket Challenge Standards Manual Ed. 7, Rev. 1
+# (marzo 2026, reglas de la edición 2026; hay que revisarlas cuando salgan las de 2027).
+# RCSM = ese manual; EGM = Event Guidance and Milestones Ed. 3, Rev. 6.
+name = "LASC 2027"
+
+[site]
+name = "Sugarcane Launch Range (SLR), Iacanga, SP, Brasil"
+elevation_m = 436.0                    # reglamento: ~422–450 m MSL; TODO: medir en la plataforma
+latitude_deg = -21.94305               # plataforma: 21°56'34.99"S
+longitude_deg = -48.95409              #             48°57'14.71"W
+rail_profile = "aluminio 40 x 40 mm"
+inclination_deg = 80.0                 # RCSM FLT 4.3.1: elevación nominal 80° ± 5°; los oficiales pueden bajarla hasta 70°
+heading_deg = 0.0                      # RCSM FLT 4.3.1: el azimut lo define la organización; 0.0 es solo un valor de trabajo
+date = "2027-09-01"                    # TODO: provisional (2026 fue del 2 al 5 de septiembre, EGM)
+
+# Reglas que aplican a todas las categorías
+[checks.launch]
+rail_exit_min_mps = 30.0               # RCSM FLT 4.3.4: 30 m/s es aceptable sin análisis
+rail_exit_absolute_min_mps = 15.0      # RCSM FLT 4.3.4: entre 15 y 30 m/s con análisis o prueba de estabilidad (L003)
+# min_thrust_to_weight = 5.0 (RCSM PRS 5.1.4) ya es el valor del equipo.
+
+[checks.stability]
+error_below_cal = 1.5                  # RCSM FLT 4.3.5: "shall" >= 1.5 cal durante todo el ascenso
+warn_below_cal = 1.5
+warn_above_cal = 4.0                   # RCSM FLT 4.3.6: no "sobreestable": margen estático > 4 cal
+
+[checks.recovery]
+dual_deploy_required_above_agl_m = 1500.0   # RCSM REC 8.1.1 / 8.1.2: según el apogeo previsto
+drogue_min_mps = 20.0                  # RCSM REC 8.1.3: descenso inicial entre 20 y 45 m/s (dado como ejemplo)
+drogue_max_mps = 45.0
+main_max_mps = 10.0                    # RCSM REC 8.1.4 / 8.1.6: menos de 10 m/s al aterrizar
+# El paracaídas principal debe abrir a 500 m AGL o menos (REC 8.1.4): aún no hay umbral para esto.
+# LASC no fija energía cinética de aterrizaje; max_landing_ke_j queda con el valor del equipo.
+# La flutter velocity debe ser 50 % mayor que la máxima esperada (RCSM STR 6.3.2) = safety_factor 1.5 del equipo.
+
+# Categorías: cada una fija su apogeo objetivo y su riel
+[[category]]
+id = "500m"
+target_agl_m = 500.0
+propulsion = "solid"
+rail_length_m = 4.0                    # RCSM FLT 4.4.1: categorías de 1500 m o menos, riel de 4 m
+
+[[category]]
+id = "1km"
+target_agl_m = 1000.0
+propulsion = "solid"
+rail_length_m = 4.0
+
+[[category]]
+id = "3km"
+target_agl_m = 3000.0
+propulsion = "solid"
+rail_length_m = 6.0                    # RCSM FLT 4.4.2: más de 1500 m, riel de 6 m

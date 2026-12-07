@@ -1,0 +1,22 @@
+schema_version = 1
+checksum = "sha256:a3e9b1a2f4ccd45f0955fe67be52e328917fd19175ee32ce7e4ba0cbf4e40696"
+
+[[input]]
+path = "data/cd_power_off.csv"
+sha256 = "c4e8a0965c689de78744823e63e42a37446051774464b8013168ee08ee73292b"
+accepted_at = "2026-12-06T08:10:02Z"
+derived_from = "aero_geometry"
+derived_from_sha256 = "02f6b642fe882b29903433168b3b09b8f2111fb0ede9ed2faf733251e647b604"
+produced_by = "OpenRocket 26.11.beta.01 export (provisional)"
+reference_area_m2 = 0.009434328402436293
+reference_length_m = 0.1096
+
+[[input]]
+path = "motors/PROMETEO.ric"
+sha256 = "7c85ce8f07776f46727cf3cf6bd824ce0b9255d7bfa2271b035f1810004eb485"
+accepted_at = "2026-12-06T02:00:22Z"
+
+[[input]]
+path = "motors/prometeo.eng"
+sha256 = "aafe8f84a6ba561dabeea752bae762029d1985bdbda539189868d9e49b1a36bd"
+accepted_at = "2026-12-06T02:00:22Z"

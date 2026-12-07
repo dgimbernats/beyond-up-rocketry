@@ -1,0 +1,43 @@
+schema_version = 1
+
+# Umbrales por defecto del equipo (capa 1). Las competencias, categorías y vuelos los
+# reemplazan donde sus reglas digan otra cosa. Todos son provisionales hasta revisarlos.
+
+[stability]
+error_below_cal = 1.0
+warn_below_cal = 1.5
+warn_above_cal = 3.0
+rail_exit_min_cal = 1.5
+
+[flutter]
+safety_factor = 1.5
+
+[launch]
+min_thrust_to_weight = 5.0
+rail_exit_min_mps = 30.5
+rail_exit_absolute_min_mps = 30.5
+rail_exit_wind_mps = 5.0               # crosswind for the angle of attack of L003 (§8.3)
+
+[recovery]
+drogue_max_mps = 30.0
+drogue_min_mps = 15.0
+main_max_mps = 9.0
+max_landing_ke_j = 102.0
+opening_factor = 1.5
+credit_drogue_at_landing = false
+dual_deploy_required_above_agl_m = 1e9    # desactivado por defecto; lo fija cada competencia
+
+[apogee]
+target_tolerance_pct = 5.0
+
+[aero]
+reference_area_rel = 0.01
+
+[tolerances]
+ork_abs_m = 0.001
+ork_rel = 0.01
+weighing_mass_pct = 3.0
+weighing_cg_cal = 0.25
+stale_measured_pct = 10.0
+cad_length_change_pct = 5.0
+cp_vs_rocketpy_cal = 0.25

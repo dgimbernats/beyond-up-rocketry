@@ -1,0 +1,18 @@
+schema_version = 2
+
+# Major tom en LASC 2027, categoría 3 km. El sitio, el riel y los umbrales vienen de
+# competitions/lasc-2027.toml (en la raíz del repo); aquí solo va lo propio de este vuelo.
+competition = "lasc-2027"
+category = "3km"
+
+[launch]
+aft_end_above_rail_bottom_m = 0.0      # TODO
+# temperature_c =                      # TODO: temperatura esperada en septiembre
+
+[motor]
+ric = "motors/Masiosare12.ric"
+eng = "motors/Masiosare12.eng"
+mount = "booster"
+mount_length_m = 0.65151
+mount_inner_diameter_m = 0.12319       # bore de los anillos de centrado (= OD del inner tube); el .eng dice 127 mm -> M009
+nozzle_offset_m = -0.035

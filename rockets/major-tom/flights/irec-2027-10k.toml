@@ -1,0 +1,17 @@
+schema_version = 2
+
+# Major tom en IREC 2027 (categoría por confirmar).
+competition = "irec-2027"
+category = "10k-srad-solid"
+
+[launch]
+aft_end_above_rail_bottom_m = 0.0      # TODO
+temperature_c = 43.0                   # peor caso: en 2026 se reportaron ~110 °F
+
+[motor]
+ric = "motors/Masiosare12.ric"
+eng = "motors/Masiosare12.eng"
+mount = "booster"
+mount_length_m = 0.65151
+mount_inner_diameter_m = 0.12319       # bore de los anillos de centrado (= OD del inner tube); el .eng dice 127 mm -> M009
+nozzle_offset_m = -0.035
