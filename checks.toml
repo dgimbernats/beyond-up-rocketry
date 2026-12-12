@@ -41,3 +41,5 @@ weighing_cg_cal = 0.25
 stale_measured_pct = 10.0
 cad_length_change_pct = 5.0
 cp_vs_rocketpy_cal = 0.25
+motor_propellant_mass_pct = 1.0
+motor_dry_mass_pct = 5.0

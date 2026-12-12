@@ -258,3 +258,6 @@ source = "placeholder"                 # TODO: laminado real -> datasheet o prue
 shear_modulus_pa = 4.14e9
 density_kg_m3 = 1850
 source = "placeholder"
+
+[openrocket]
+file = "openrocket/major-tom.ork"
