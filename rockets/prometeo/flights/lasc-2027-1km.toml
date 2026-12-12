@@ -23,3 +23,5 @@ id = "clay_ballast"                    # "Masa PASTA PARA MOLDEAR" del .ork
 mass_kg = 0.20
 on = "nose"
 fore_offset_m = 0.121
+
+# prueba de CI
