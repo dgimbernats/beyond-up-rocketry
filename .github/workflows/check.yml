@@ -1,0 +1,61 @@
+# Template for the TEAM repository (not for rkt): `rkt check --all` on every pull request (SPEC §14).
+# Copy it to .github/workflows/check.yml of the team repository; steps in tools/team-ci/README.md.
+#
+# The team repository does not contain the rkt code and never builds it: the workflow downloads the
+# binary of the release named by `rkt_version` in rkt-team.toml (SPEC §3.0) from the private rkt
+# repository, with the read-only token saved as the secret RKT_RELEASE_TOKEN.
+#
+# NOT RUN on GitHub yet.
+name: rkt check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The repository that holds the rkt releases. Change it if it is not this one.
+  RKT_REPO: dgimbernats/rkt
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the rkt release this repository asks for
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RKT_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The secret RKT_RELEASE_TOKEN is missing. It is a read-only token for $RKT_REPO; see tools/team-ci/README.md (step 2 and 3). A pull request from a fork never gets secrets."
+            exit 1
+          fi
+          VERSION="$(sed -n 's/^rkt_version[[:space:]]*=[[:space:]]*"\(.*\)"[[:space:]]*$/\1/p' rkt-team.toml | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo '::error::rkt-team.toml has no rkt_version = "x.y.z": it says which rkt release this repository uses (SPEC section 3.0).'
+            exit 1
+          fi
+          TARGET=x86_64-unknown-linux-gnu
+          DIR="$RUNNER_TEMP/rkt"
+          mkdir -p "$DIR"
+          if ! gh release download "v$VERSION" --repo "$RKT_REPO" --pattern "rkt-v$VERSION-$TARGET.*" --dir "$DIR"; then
+            echo "::error::The release v$VERSION of $RKT_REPO could not be downloaded: it does not exist, or the token RKT_RELEASE_TOKEN cannot read it (expired? Contents: read-only on $RKT_REPO is needed)."
+            exit 1
+          fi
+          (cd "$DIR" && sha256sum -c "rkt-v$VERSION-$TARGET.tar.gz.sha256")
+          tar -xzf "$DIR/rkt-v$VERSION-$TARGET.tar.gz" -C "$DIR"
+          echo "RKT=$DIR/rkt" >> "$GITHUB_ENV"
+          "$DIR/rkt" --version
+
+      # Findings of kind error fail the check (exit code 2); warnings only with --strict (SPEC §12).
+      # Add `rkt sim` and --strict here when the team wants fresh RocketPy results to be required.
+      - name: rkt check --all
+        shell: bash
+        run: |
+          "$RKT" check --all | tee "$RUNNER_TEMP/check.txt"
+          status=${PIPESTATUS[0]}
+          { echo '```'; cat "$RUNNER_TEMP/check.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

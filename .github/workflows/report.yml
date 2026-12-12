@@ -1,0 +1,79 @@
+# Template for the TEAM repository (not for rkt): the pull request comment of SPEC §14 (point 4),
+# `rkt report --all --diff origin/<base>`, grouped by rocket, one comment updated on every push (found
+# by the marker in its first line). Copy it to .github/workflows/report.yml of the team repository;
+# steps in tools/team-ci/README.md. It downloads the rkt binary like check.yml and never builds it.
+#
+# NOT RUN on GitHub yet.
+name: rkt report
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  # The repository that holds the rkt releases. Change it if it is not this one.
+  RKT_REPO: dgimbernats/rkt
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the rkt release this repository asks for
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RKT_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The secret RKT_RELEASE_TOKEN is missing. It is a read-only token for $RKT_REPO; see tools/team-ci/README.md (step 2 and 3). A pull request from a fork never gets secrets."
+            exit 1
+          fi
+          VERSION="$(sed -n 's/^rkt_version[[:space:]]*=[[:space:]]*"\(.*\)"[[:space:]]*$/\1/p' rkt-team.toml | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo '::error::rkt-team.toml has no rkt_version = "x.y.z": it says which rkt release this repository uses (SPEC section 3.0).'
+            exit 1
+          fi
+          TARGET=x86_64-unknown-linux-gnu
+          DIR="$RUNNER_TEMP/rkt"
+          mkdir -p "$DIR"
+          if ! gh release download "v$VERSION" --repo "$RKT_REPO" --pattern "rkt-v$VERSION-$TARGET.*" --dir "$DIR"; then
+            echo "::error::The release v$VERSION of $RKT_REPO could not be downloaded: it does not exist, or the token RKT_RELEASE_TOKEN cannot read it (expired? Contents: read-only on $RKT_REPO is needed)."
+            exit 1
+          fi
+          (cd "$DIR" && sha256sum -c "rkt-v$VERSION-$TARGET.tar.gz.sha256")
+          tar -xzf "$DIR/rkt-v$VERSION-$TARGET.tar.gz" -C "$DIR"
+          echo "RKT=$DIR/rkt" >> "$GITHUB_ENV"
+          "$DIR/rkt" --version
+
+      - name: Make the report
+        shell: bash
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          "$RKT" report --all --diff "origin/${{ github.base_ref }}" -o "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # A pull request from a fork has a read-only token and cannot comment: the report stays in the
+      # summary of the job. (Submit change pushes a branch of this repository, never a fork.)
+      - name: Post or update the comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- rkt-report -->';
+            const body = fs.readFileSync(`${process.env.RUNNER_TEMP}/report.md`, 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find(c => c.body && c.body.startsWith(marker));
+            if (mine) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
