@@ -25,6 +25,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The Linux binary of rkt, the CLI too, needs libasound.so.2 to start (the music of the GUI).
+      # Ubuntu 24.04 calls the package libasound2t64, older images libasound2.
+      - name: Install the sound library rkt needs to start
+        run: sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+
       - name: Download the rkt release this repository asks for
         shell: bash
         env:
